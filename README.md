@@ -68,6 +68,8 @@ whose paths cannot be resolved may need to be opened in Codex before resuming.
 
 ## Configure Git updates
 
+Starting with v3.24, installation and rollback through the official updater require the owner’s local Ed25519 key at `~/.lean-task/owner/update-signing-key` and OpenSSH `ssh-keygen`. The private key must never be committed or distributed. Read-only checks remain available to everyone. The local check can be modified by someone controlling their own machine. Enforcing access to release files requires a private repository or authenticated release service. Older updater versions do not enforce this check.
+
 The official repository and `main` branch are built in. No source configuration
 is needed. In Codex, run `lean task update` to install a newer release or
 `lean task update check` to check without installing.
@@ -104,7 +106,7 @@ For a release, bump `dashboard/lean_task_version.py` and the guide version,
 then build the update bundle and optionally the standalone installers:
 
 ```sh
-python3 scripts/build-update.py 3.24
+python3 scripts/build-update.py VERSION
 python3 scripts/build-release.py 3.24
 ```
 

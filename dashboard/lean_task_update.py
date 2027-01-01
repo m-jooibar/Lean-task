@@ -2,6 +2,7 @@
 import argparse, contextlib, hashlib, hmac, io, json, os, re, shutil, sqlite3, stat, subprocess, sys, tempfile, time, uuid, zipfile
 from pathlib import Path
 from urllib.parse import urlparse
+from update_authorization import authorized,require_owner
 
 def installed_version():
     path=Path(__file__).with_name('lean_task_version.py')
@@ -116,7 +117,7 @@ def unpack(raw):
             if not isinstance(hashes,dict) or set(z.namelist())!={'manifest.json',*hashes}:
                 raise UpdateError('Bundle manifest does not match files.')
             required={'skill/SKILL.md','skill/scripts/lean_task_update.py','skill/scripts/lean_task_version.py',
-                      'skill/scripts/task.py','skill/scripts/dashboard.py','guide-fa.html'}
+                      'skill/scripts/task.py','skill/scripts/dashboard.py','skill/scripts/update_authorization.py','guide-fa.html'}
             if not required.issubset(hashes):raise UpdateError('Bundle is missing required files.')
             files={}
             for name,digest in hashes.items():
@@ -217,11 +218,14 @@ def main():
                 cfg=dict(url=source_url(a.url),branch=branch_name(a.branch))
                 write_json(SOURCE,cfg);out=dict(status='configured',branch=cfg['branch'])
         elif a.op=='status':
-            out=dict(installed=installed_version(),configured=True,source_mode='custom' if SOURCE.exists() else 'default',state=read_json(STATE,{}))
-        elif a.op=='rollback':out=dict(status='rolled_back',backup=rollback(),restart_required=True)
+            out=dict(installed=installed_version(),owner_authorized=authorized('status'),configured=True,source_mode='custom' if SOURCE.exists() else 'default',state=read_json(STATE,{}))
+        elif a.op=='rollback':
+            require_owner('rollback')
+            out=dict(status='rolled_back',backup=rollback(),restart_required=True)
         else:
             cfg=effective_source()
             if a.op=='install':
+                require_owner('install')
                 with update_lock():recover(read_json(STATE,{}) or {})
             commit,(version,files)=fetch(cfg)
             newer=version_tuple(version)>version_tuple(installed_version())

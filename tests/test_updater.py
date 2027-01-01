@@ -30,25 +30,39 @@ class UpdaterTests(unittest.TestCase):
         from unittest.mock import patch
         with tempfile.TemporaryDirectory() as d, patch.object(updater,'SOURCE',Path(d)/'source.json'):
             self.assertEqual(updater.effective_source(),dict(url='https://github.com/m-jooibar/Lean-task.git',branch='main'))
-    @unittest.skipUnless(shutil.which('git'),'Git required')
+    @unittest.skipUnless(shutil.which('git') and shutil.which('ssh-keygen'),'Git and OpenSSH required')
     def test_git_install_and_rollback(self):
         with tempfile.TemporaryDirectory() as temp:
             base=Path(temp);home=base/'home';home.mkdir()
             scriptdir=home/'.agents/skills/lean-task/scripts';scriptdir.mkdir(parents=True)
-            for name in ('lean_task_update.py','lean_task_version.py'):
+            for name in ('lean_task_update.py','lean_task_version.py','update_authorization.py'):
                 shutil.copy(ROOT/'dashboard'/name,scriptdir/name)
             (home/'.lean-task').mkdir()
             (home/'.lean-task/guide-fa.html').write_text('original guide')
             repo=base/'repo';repo.mkdir();(repo/'update-bundle').mkdir()
-            files=self.files();files['skill/scripts/lean_task_version.py']=('VERSION = "'+NEXT+'"\n').encode()
+            key=home/'.lean-task/owner/update-signing-key';key.parent.mkdir(mode=0o700)
+            env=dict(os.environ,HOME=str(home),USERPROFILE=str(home))
+            def raw_cli(*args):
+                return subprocess.run([sys.executable,str(scriptdir/'lean_task_update.py'),*args],env=env,capture_output=True,text=True)
+            self.assertFalse(json.loads(raw_cli('status').stdout)['owner_authorized'])
+            self.assertNotEqual(raw_cli('install').returncode,0)
+            self.assertNotEqual(raw_cli('rollback').returncode,0)
+            subprocess.run(['ssh-keygen','-q','-t','ed25519','-N','','-f',str(key)],check=True)
+            key.chmod(0o600)
+            public=subprocess.check_output(['ssh-keygen','-y','-f',str(key)],text=True).strip()
+            auth=(scriptdir/'update_authorization.py').read_text()
+            auth=re.sub(r'^OWNER_PUBLIC_KEY = .*$',lambda _: 'OWNER_PUBLIC_KEY = '+repr(public),auth,flags=re.M)
+            (scriptdir/'update_authorization.py').write_text(auth)
+            files=self.files();files['skill/scripts/update_authorization.py']=auth.encode()
+            files['skill/scripts/lean_task_version.py']=('VERSION = "'+NEXT+'"\n').encode()
             (repo/'update-bundle/lean-task-update.zip').write_bytes(bundle(NEXT,files))
             def git(*args):
                 subprocess.run(['git',*args],cwd=repo,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
             git('init','-b','main');git('add','.');git('-c','user.name=Test','-c','user.email=test@example.invalid','commit','-m','release')
-            env=dict(os.environ,HOME=str(home),USERPROFILE=str(home))
             def cli(*args):
-                r=subprocess.run([sys.executable,str(scriptdir/'lean_task_update.py'),*args],env=env,capture_output=True,text=True)
+                r=raw_cli(*args)
                 self.assertEqual(r.returncode,0,r.stderr);return json.loads(r.stdout)
+            self.assertTrue(cli('status')['owner_authorized'])
             cli('source',str(repo),'main')
             self.assertTrue(cli('check')['newer'])
             self.assertEqual(cli('install')['version'],NEXT)

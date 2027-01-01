@@ -3,6 +3,7 @@ import hashlib,json,sys,time
 from pathlib import Path
 from dashboard_control import automatic,ensure,URL
 from update_notice import poll
+from update_authorization import authorized
 
 def main():
     try:
@@ -16,7 +17,10 @@ def main():
         messages=[]
         version=poll()
         if version:
-            messages.append('Lean Task '+version+' is available. Tell the user briefly in their language to run lean task update if they want to install it. Do not install automatically.')
+            if authorized('notice'):
+                messages.append('Lean Task '+version+' is available. Tell the owner briefly in their language to run lean task update if desired. Do not install automatically.')
+            else:
+                messages.append('Lean Task '+version+' is available. Tell the user briefly that only the owner can install official updates. Do not install automatically.')
         if automatic():
             folder=Path.home()/'.lean-task'/'dashboard-sessions'
             folder.mkdir(parents=True,exist_ok=True,mode=0o700)
