@@ -72,6 +72,11 @@ The official repository and `main` branch are built in. No source configuration
 is needed. In Codex, run `lean task update` to install a newer release or
 `lean task update check` to check without installing.
 
+With the trusted Codex hook enabled, Lean Task checks for releases in the
+background at most once per day. A new version is announced in Codex on a
+subsequent prompt. Installation remains manual. Use
+`lean task update notices off` or `lean task update notices on` to control checks.
+
 The updater reads `update-bundle/lean-task-update.zip`, validates file hashes
 and backs up managed files. Restart Codex and the dashboard after updating.
 The public HTTPS repository works without a Git source setting. If repository
@@ -99,8 +104,8 @@ For a release, bump `dashboard/lean_task_version.py` and the guide version,
 then build the update bundle and optionally the standalone installers:
 
 ```sh
-python3 scripts/build-update.py 3.21
-python3 scripts/build-release.py 3.21
+python3 scripts/build-update.py 3.22
+python3 scripts/build-release.py 3.22
 ```
 
 Commit the updated `update-bundle/lean-task-update.zip` to the release branch.

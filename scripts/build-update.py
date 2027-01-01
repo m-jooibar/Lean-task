@@ -14,3 +14,5 @@ with zipfile.ZipFile(out/'lean-task-update.zip','w',zipfile.ZIP_DEFLATED) as z:
         info=zipfile.ZipInfo(name,date_time=(2020,1,1,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED
         z.writestr(info,data)
 print('Built',out/'lean-task-update.zip')
+
+(out/'version.json').write_text(json.dumps(dict(version=version,sha256=hashlib.sha256((out/'lean-task-update.zip').read_bytes()).hexdigest()),sort_keys=True)+'\n')

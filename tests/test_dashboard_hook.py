@@ -8,7 +8,7 @@ import dashboard_hook_setup as setup
 class HookTests(unittest.TestCase):
     def test_once_and_optout(self):
         with tempfile.TemporaryDirectory() as home, patch.dict(os.environ,{'HOME':home}), \
-             patch.object(hook,'automatic',return_value=True), patch.object(hook,'ensure') as ensure:
+             patch.object(hook,'poll',return_value=None), patch.object(hook,'automatic',return_value=True), patch.object(hook,'ensure') as ensure:
             def invoke(prompt,session='session-1'):
                 output=io.StringIO()
                 with patch.object(sys,'stdin',io.StringIO(json.dumps(dict(prompt=prompt,session_id=session)))),patch('sys.stdout',output):

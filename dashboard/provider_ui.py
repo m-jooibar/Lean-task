@@ -25,6 +25,8 @@ COMMAND_GROUPS=[
   ('lean task update check','بررسی نسخهٔ مخزن بدون نصب'),
   ('lean task update source URL','تنظیم اختیاری مخزن جایگزین'),
   ('lean task update rollback','بازگردانی آخرین نسخهٔ پشتیبان'),
+  ('lean task update notices off','خاموش‌کردن اعلان بررسی نسخه'),
+  ('lean task update notices on','روشن‌کردن اعلان بررسی نسخه'),
   ('lean task update source default','بازگشت به مخزن رسمی'),
  ]),
  ('داشبورد',[
