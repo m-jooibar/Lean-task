@@ -71,7 +71,14 @@ PROVIDER_PANEL='''<div id="providers-panel" hidden><section><h2>ارائه‌د�
 EXTRA_CSS='''
 .provider-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:14px}
 .provider-card{background:var(--deep);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
-.provider-card button{font-size:13px;margin:3px}
+.provider-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.provider-card button,.provider-doc-link{font:inherit;font-size:13px}
+.provider-actions button{margin:0}
+.provider-doc-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 13px;border:1px solid #397568;border-radius:10px;background:#16332f;color:#94ead4;text-decoration:none;line-height:1.5;transition:background .15s,border-color .15s,color .15s}
+.provider-doc-link svg{width:15px;height:15px;flex-shrink:0}
+.provider-doc-link:hover{background:#20473e;border-color:#70e1c4;color:#c2ffed;text-decoration:none}
+.provider-doc-link:focus-visible{outline:2px solid #9edaff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.provider-doc-link{transition:none}}
 .command-search{display:flex;align-items:center;gap:12px;margin:16px 0;flex-wrap:wrap}
 .command-search input{flex:1;min-width:140px}
 .command-groups{display:grid;gap:16px}
@@ -127,12 +134,16 @@ async function loadProviders(){
  el('provider-status').textContent=keyringOK?'مخزن امن سیستم در دسترس است.':'برای کلید از متغیر محیطی استفاده کنید؛ مخزن امن در دسترس نیست.';
  for(let p of providerItems){
  let c=node('article',undefined,'provider-card');c.append(node('h3',p.name),node('p',p.config?(p.config.enabled?'فعال':'غیرفعال'):'تنظیم نشده','muted'));
- let configure=node('button','تنظیم');configure.onclick=()=>editProvider(p);c.append(configure);
- if(p.docs){let link=node('a','مستندات');link.href=p.docs;link.target='_blank';link.rel='noopener noreferrer';c.append(link)}
+ let actions=node('div',undefined,'provider-actions');c.append(actions);
+ let configure=node('button','تنظیم');configure.onclick=()=>editProvider(p);actions.append(configure);
+ if(p.docs){let link=node('a',undefined,'provider-doc-link');link.href=p.docs;link.target='_blank';link.rel='noopener noreferrer';
+ link.setAttribute('aria-label','مستندات '+p.name+'، در پنجرهٔ جدید');
+ link.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6M19 5l-9 9"/><path d="M19 14v5H5V5h5"/></svg><span>مستندات</span>';
+ actions.append(link)}
  if(p.config&&p.config.enabled){let test=node('button','فهرست مدل‌ها / تست');test.onclick=async()=>{
  test.disabled=true;try{let result=await providerApi('models',{id:p.id});el('provider-status').textContent=p.name+' · '+(result.models.join(', ')||'مدلی برنگشت')}
  catch(e){el('provider-status').textContent=e.message}finally{test.disabled=false}
- };c.append(test)}
+ };actions.append(test)}
  cards.append(c)}
  }catch(e){el('provider-status').textContent='خواندن تنظیمات ناموفق بود.'}
 }
