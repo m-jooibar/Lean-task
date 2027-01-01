@@ -1,0 +1,6 @@
+*.cmd text eol=crlf
+*.sh text eol=lf
+*.command text eol=lf
+*.py text eol=lf
+*.zip binary
+*.woff2 binary

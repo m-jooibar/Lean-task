@@ -1,1 +1,109 @@
-# Lean-task
+# Lean Task
+
+A local-first Codex skill for resuming work from checkpoints, selecting models
+deliberately, and keeping task context focused. Includes a local dashboard,
+project/task picker, provider configuration and Git-based updates.
+
+[راهنمای فارسی](guide-fa.html) · [Git update guide](UPDATE-REPOSITORY.md)
+
+## Features
+
+- Local SQLite checkpoints per project, with task IDs, status and next steps
+- Searchable command dashboard and a persistent project/task picker
+- Model routing preferences, optional bounded advisors and technical review
+- Configurable API providers with explicit preview and approval before sending
+- Local Codex usage reports and provider usage metadata
+- Git-based updates with file checks, backups and rollback
+
+Model selection depends on the Codex runtime. Percentage targets are planning
+hints and do not enforce token quotas. Secret redaction is best effort.
+
+## Install
+
+Python 3.9+ is required. Git is required for updates. Run the installer for
+your operating system from the repository root.
+
+**Linux**
+```sh
+bash platforms/linux/install-linux.sh
+```
+
+**macOS**
+```sh
+chmod +x platforms/macos/install-macos.command
+./platforms/macos/install-macos.command
+```
+
+**Windows** — run `platforms\windows\install-windows.cmd`.
+
+Installers may offer to install Python if needed. Review any system prompts.
+The Persian guide opens after installation. Review and trust the installed
+Codex hook if you want automatic dashboard startup. Restart Codex to discover
+the skill and hook.
+
+## Commands in Codex
+
+| Command | Purpose |
+| --- | --- |
+| `show last tasks` | Open the project picker with 8 recent tasks per project |
+| `show last tasks 20` | Show up to 20 recent tasks per project |
+| `resume task TASK_ID` | Resume a specific checkpoint in the current project |
+| `open dashboard` | Open the local dashboard |
+| `set 6.3 astra low` | Request a model and effort for this task |
+| `set goal` | Request a native Goal when supported |
+| `code review` | Review the requested code |
+| `skip lean-task` | Skip the skill for this task |
+| `list providers` | List configured and available providers |
+| `lean task update check` | Check the configured Git branch |
+| `lean task update` | Install a newer trusted release |
+| `lean task update rollback` | Restore the previous installation |
+
+The picker runs locally and remains open for up to one hour. Older projects
+whose paths cannot be resolved may need to be opened in Codex before resuming.
+
+## Configure Git updates
+
+Run once in Codex, using a repository and branch you trust:
+
+```text
+lean task update source git@github.com:m-jooibar/Lean-task.git main
+lean task update check
+```
+
+Then use `lean task update`. The updater reads
+`update-bundle/lean-task-update.zip` from the configured branch. It validates
+file hashes, backs up managed files and installs only newer versions. Restart
+Codex and the dashboard after updating. Git credentials stay in your system's
+Git/SSH authentication setup. Hashes detect corruption; trust the repository
+and protect its release branch from unauthorized writes.
+
+## Development and releases
+
+- `dashboard/` contains the Python dashboard, picker, task CLI and updater.
+- `skill-source/` contains the canonical skill instructions and metadata.
+- `platforms/` contains standalone installers and dashboard launchers.
+- `tests/` contains local automated tests.
+- `update-bundle/` contains the distributable Git update artifact.
+
+Run tests from the repository root:
+
+```sh
+python3 -m unittest discover -s tests
+```
+
+For a release, bump `dashboard/lean_task_version.py` and the guide version,
+then build the update bundle and optionally the standalone installers:
+
+```sh
+python3 scripts/build-update.py 3.20
+python3 scripts/build-release.py 3.20
+```
+
+Commit the updated `update-bundle/lean-task-update.zip` to the release branch.
+See [UPDATE-REPOSITORY.md](UPDATE-REPOSITORY.md) for the release workflow.
+
+## Local data
+
+Task databases, provider configuration and update backups live under
+`~/.lean-task/`. API credentials use environment variables or the supported
+OS keyring. They should never be committed. The dashboard binds to loopback.

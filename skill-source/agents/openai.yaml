@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lean Task"
+  short_description: "Resume verified work and limit context and model costs"
+  default_prompt: "Use $lean-task to check previous progress, choose a model and complete this task."

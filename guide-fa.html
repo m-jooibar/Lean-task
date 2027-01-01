@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>راهنمای تیم | Lean Task 3.19</title>
+<style>
+@font-face{font-family:Vazirmatn;src:url('dashboard/fonts/Vazirmatn-variable.woff2'),url('lean-task/scripts/fonts/Vazirmatn-variable.woff2');font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}body{margin:0;background:#f2f6f6;color:#183541;font:17px/2 Vazirmatn,Tahoma,Arial,sans-serif}main{max-width:840px;margin:auto;padding:24px}header,section{padding:clamp(20px,4vw,36px);border-radius:18px;margin-bottom:16px;background:white}header,pre{background:#103340;color:white}header small{color:#74e2c6;letter-spacing:2px}h1,h2,p{margin:0 0 10px}h1{font-size:clamp(24px,5vw,36px)}h2{font-size:21px;color:#09675e}code,pre{direction:ltr;unicode-bidi:isolate;font:15px/1.7 monospace;overflow-wrap:anywhere}pre{padding:16px;border-radius:12px;white-space:pre-wrap;text-align:left}aside{background:#e2f6ef;padding:14px;border-right:4px solid #148272}button{background:#87e8cf;border:0;padding:9px 16px;border-radius:9px;font:inherit;cursor:pointer}@media screen{html{color-scheme:dark}body{background:#0b111c;color:#dae4f1}header,section{background:#131e30;border:1px solid #293953}header{background:linear-gradient(125deg,#142139,#103942)}h2,header small{color:#86e6cf}h1{color:#fff}pre{background:#080f1c;color:#b9dafc;border:1px solid #29415b}aside{background:#0e3036;border-color:#56d6c1}button{color:#09282a}a{color:#9acbff}li{margin-bottom:8px}code{color:#b4d7ff}ol{padding-inline-start:24px}}@media(max-width:550px){main{padding:10px}body{font-size:16px}}@media print{body{background:white;font-size:12pt}header,pre{color:black}button{display:none}section{break-inside:avoid}main,section,header{padding:8px}}
+
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:10px 0 16px;position:sticky;top:0;background:#0b111c;z-index:3;scrollbar-width:thin}
+.tabs a{white-space:nowrap;color:#c5d5e8;text-decoration:none;padding:9px 15px;border:1px solid #293953;border-radius:12px;background:#131e30;font-size:15px}
+.tabs a:hover,.tabs a[aria-selected="true"]{background:#153e41;color:#9ff4dc;border-color:#50bca7}
+.tabs a:focus-visible{outline:2px solid #8bbaff;outline-offset:2px}
+.guide-panel[hidden]{display:none!important}.guide-panel{scroll-margin-top:70px}
+@media print{.tabs{display:none}.guide-panel[hidden]{display:block!important}}
+</style></head><body><main><header><small>LEAN TASK · 3.19</small><h1>ادامهٔ کار در همان پروژه</h1><p>یک بار برای هر پروفایل نصب کنید. بعد، چت را در پوشهٔ پروژه باز کنید و درخواستتان را بنویسید.</p><button onclick="window.print()">چاپ یا ذخیرهٔ PDF</button></header><nav class="tabs" aria-label="مراحل راهنما"><a href="#install" id="tab-install">۱. نصب</a><a href="#project" id="tab-project">۲. شروع کار</a><a href="#resume" id="tab-resume">۳. ادامه کار</a><a href="#models" id="tab-models">۴. فرمان‌ها و مدل‌ها</a><a href="#goals" id="tab-goals">۵. هدف‌گذاری</a><a href="#dashboard" id="tab-dashboard">۶. داشبورد</a><a href="#terminal" id="tab-terminal">۷. ترمینال</a><a href="#providers" id="tab-providers">۸. ارائه‌دهنده‌ها</a></nav><div class="guide-panel" id="install"><section><h2>نصب روی سیستم شخصی</h2>بسته را خارج از مخزن باز کنید. پوشهٔ <code>lean-task</code> را به <code>~/.agents/skills/</code> منتقل کنید. اگر نسخهٔ قبلی را دارید، آن را به‌روزرسانی کنید. به Python 3.9 یا جدیدتر نیاز دارید.
+<pre>~/.agents/skills/lean-task/SKILL.md</pre>
+در پوشهٔ تنظیمات پروفایل فعال Codex، یعنی <code>CODEX_HOME</code> که معمولاً <code>~/.codex</code> است، این دو مقدار را بالای اولین بخش فایل <code>config.toml</code> تنظیم کنید. کلید تکراری نسازید.
+<pre>model = "gpt-6-luna"
+model_reasoning_effort = "low"</pre>
+متن <code>local-instructions.txt</code> را یک بار به انتهای <code>AGENTS.md</code> شخصی در همان پوشه اضافه کنید. اگر فایل وجود ندارد آن را بسازید. دستورهای قبلی را حفظ کنید. یک چت تازه باز کنید و مدل را بررسی کنید. انتخاب دستی یا تنظیم پروژه ممکن است اولویت داشته باشد.</section><section><h2>نصب روی macOS</h2>
+<p>بسته را باز کنید و فایل <code>platforms/macos/install-macos.command</code> را اجرا کنید. اگر Python مناسب موجود نباشد، نصب‌کننده بستهٔ رسمی Python 3.12 را دریافت و امضای آن را بررسی می‌کند. نصب Python ممکن است رمز مدیر سیستم بخواهد.</p>
+<p>اگر فایل از Finder اجرا نشد، در Terminal وارد پوشهٔ بسته شوید و اجرا کنید.</p>
+<pre>chmod +x platforms/macos/install-macos.command platforms/macos/dashboard-macos.command
+./platforms/macos/install-macos.command</pre>
+<p>پس از نصب، راهنمای فارسی در مرورگر باز می‌شود. برای داشبورد فایل زیر را اجرا کنید.</p>
+<pre>./platforms/macos/dashboard-macos.command</pre>
+<p>اگر macOS اجرای فایل را مسدود کرد، در تنظیمات Privacy &amp; Security منشأ فایل را بررسی کنید و در صورت اعتماد اجازهٔ اجرا بدهید. برای بستن داشبورد در Terminal از Ctrl+C استفاده کنید.</p>
+</section></div><div class="guide-panel" id="project"><section><h2>انتخاب پروژه و شروع کار</h2>در Codex پوشهٔ پروژه را باز کنید و چت جدید را زیر همان پروژه بسازید. اگر چند پروژه کنار هم دارید، پوشهٔ مشترک بالادستی را انتخاب نکنید.
+<pre>Projects/
+  billing/     ← A
+  inventory/   ← B</pre>
+در پروژهٔ اول می‌توانید بنویسید
+<aside>خطای گرد کردن مبلغ فاکتور را رفع کن و برایش تست بنویس.</aside>
+نیازی به نوشتن نام اسکیل یا ساخت شناسه نیست. در مخزن Git نزدیک‌ترین پوشهٔ دارای <code>.git</code> مبناست. در پروژهٔ بدون Git چت را از ریشهٔ همان پروژه شروع کنید. برای بررسی مسیر از ترمینال پروژه استفاده کنید.
+<pre>python3 ~/.agents/skills/lean-task/scripts/task.py project</pre></section></div><div class="guide-panel" id="resume"><section><h2>بازگشت بعد از وقفه</h2>بنویسید «کارهای ناتمام این پروژه را نشان بده». گزینهٔ اول همیشه «شروع تسک جدید» است. مورد دلخواه را در منوی چت یا فهرست شماره‌دار انتخاب کنید. برای شروع مستقل بنویسید «تسک جدید» و شرح کار را بدهید. برای ادامهٔ مستقیم بنویسید «ادامهٔ <code>T-billing-00003</code>». شناسه در پایان کار گزارش می‌شود. منو با درخواست در چت فعال می‌شود.
+<pre>python3 ~/.agents/skills/lean-task/scripts/task.py open</pre>
+داده‌ها در <code>~/.lean-task/</code> بر اساس حساب کاربری سیستم و مسیر پروژه جدا می‌شوند. جابه‌جایی پروژه یا تغییر دستگاه فهرست را تغییر می‌دهد. شناسه‌ها بین پروژه‌ها ممکن است یکسان باشند. داده‌ها رمزنگاری داخلی ندارند. اطلاعات محرمانه را ذخیره نکنید. هیچ فایل نصب یا چک‌پوینتی را وارد Git یا GitLab نکنید.</section></div><div class="guide-panel" id="models"><section><h2>تقسیم کار بین مدل‌ها</h2>لونا کار را اجرا و بررسی می‌کند. در صورت دسترسی و مجوز، برای مسئلهٔ فنی از Sol 6.2 و برای تصمیم حساس یا زیرساختی از Astra 6.3 مشورت می‌گیرد. هم‌زمان فقط یک مشاور فعال می‌شود. تصمیم دربارهٔ نتیجه و ادامهٔ اجرا با لوناست. استفاده از مشاور هم توکن مصرف می‌کند.</section><section><h2>فرمان‌های چت برای همین تسک</h2>
+<p>فرمان را در یک خط جداگانه کنار شرح کار بنویسید یا در ادامهٔ همان تسک بفرستید. این فرمان‌ها برای چت هستند و در ترمینال اجرا نمی‌شوند. پایان گزارش، شناسهٔ محلی تسک و خلاصهٔ فرمان‌ها را می‌بینید.</p>
+<h3>انتخاب یک مدل</h3>
+<pre>set 6.3 astra low</pre>
+<p>این فرمان سهم هدف Astra را با سطح پردازش پایین به ۱۰۰٪ می‌رساند. اگر سطح پردازش را ننویسید، مقدار پیش‌فرض <code>low</code> است. اگر چند مدل را بدون درصد بنویسید، فقط اولین مدل انتخاب می‌شود. برای مدل می‌توانید از <code>6 luna</code>، <code>6.2 sol</code> یا <code>6.3 astra</code> و برای سطح پردازش از <code>low</code>، <code>medium</code> یا <code>high</code> استفاده کنید. دسترسی واقعی به محیط اجرا و مجوز پروژه بستگی دارد.</p>
+<h3>تقسیم تقریبی توکن‌ها</h3>
+<pre>set 6.3 astra low 10%
+set 6.3 astra medium 5%
+set 6 luna medium 85%</pre>
+<p>هر سه خط را در یک پیام بفرستید. در این مثال، سهم هدف Astra با پردازش پایین ۱۰٪، با پردازش متوسط ۵٪ و سهم Luna با پردازش متوسط ۸۵٪ است. برای همهٔ خط‌های مدل درصد صحیح و مثبت بنویسید. مجموع باید دقیقاً ۱۰۰٪ باشد. اگر درصدها ناقص یا نامعتبر باشند، تنظیم قبلی حفظ می‌شود.</p>
+<aside>این درصدها برای برنامه‌ریزی مصرف توکن هستند. مصرف دقیق تضمین نمی‌شود. برای رسیدن به عدد دلخواه، مشاور اضافی فراخوانی نمی‌شود. اسکیل نمی‌تواند مدل اصلی چت را عوض کند. اگر مدل یا سطح موردنظر در دسترس نباشد، پیش از جایگزینی از شما سؤال می‌شود.</aside>
+<p>ترکیب جدید جایگزین انتخاب قبلی همان شناسه می‌شود و هنگام ادامهٔ آن تسک در دسترس است. انتخاب مدل به تسک دیگری منتقل نمی‌شود. نمودارهای داشبورد از داده‌های ثبت‌شده محاسبه می‌شوند و درصد درخواستی را به عنوان مصرف واقعی نشان نمی‌دهند.</p>
+<h3>هدف و بازبینی کد</h3>
+<pre>set goal</pre>
+<p>برای فعال کردن Goal در خود برنامه، نتیجهٔ مطلوب و معیار پذیرش را کنار این فرمان بنویسید. اگر هدف فعال دیگری دارید، پیش از جایگزینی از شما سؤال می‌شود. ذخیرهٔ تسک محلی به تنهایی Goal را فعال نمی‌کند.</p>
+<pre>code review</pre>
+<p>برای بررسی فنی، مسیر فایل‌ها یا محدودهٔ تغییرات را مشخص کنید. در حالت معمول، تغییرات فعلی بدون ویرایش بررسی می‌شوند. گزارش، ایرادها را به ترتیب اهمیت همراه محل، اثر و روش بررسی توضیح می‌دهد. برای اصلاح کد، آن را جداگانه درخواست کنید.</p>
+<h3>غیرفعال‌کردن اسکیل برای یک تسک</h3>
+<p>اگر می‌خواهید یک درخواست بدون مدیریت Lean Task انجام شود، فرمان زیر را در یک خط مستقل همراه درخواست بنویسید. در همان تسک، اسکیل چک‌پوینت، منو، مسیریابی و شناسه ایجاد نمی‌کند. برای درخواست بعدی، رفتار عادی اسکیل بازمی‌گردد.</p>
+<pre>skip lean-task</pre>
+<aside>skip lean-task
+<br>این متن را از نظر نگارشی بررسی کن.</aside>
+<p>دستور غیرفعال‌سازی بر سایر فرمان‌های Lean Task اولویت دارد. در صورت وجود چک‌پوینت قبلی، رکورد آن بدون تغییر باقی می‌ماند. Codex ممکن است برای تشخیص فرمان، توضیح کوتاه اسکیل را در ابتدا بخواند.</p>
+</section>
+</div><div class="guide-panel" id="goals"><section><h2>دسکتاپ و Goal</h2>چت را در پروژه باز کنید. اجرای معمولی دسکتاپ به اسکریپت ترمینال نیاز ندارد. نام اسکیل‌ها برای تشخیص باقی می‌ماند. متن کامل هنگام نیاز خوانده می‌شود. افزونه‌ها را برای کاهش مصرف به صورت جمعی خاموش نکنید. اگر پروفایل از قبل بخش زیر را دارد و نسخه از این تنظیم پشتیبانی می‌کند، فقط کلید را در همان بخش اضافه کنید. تنظیم قبلی را بازنویسی نکنید.
+<pre>[mcp_servers.node_repl]
+omit_tools_from = ["direct"]</pre>
+این کلید ابزار را از فهرست مستقیم کنار می‌گذارد. برای استفادهٔ بعدی باید جست‌وجوی ابزار موجود باشد. برای بازگشت فقط کلید اضافه‌شده را بردارید. چت تازه باز کنید.
+</section><section id="goal"><h2>چطور یک Goal قابل بررسی بنویسیم؟</h2>
+<p>در چت پروژه، اگر گزینهٔ Goal در دسترس است آن را انتخاب کنید یا از <code>/goal</code> استفاده کنید. پیش از شروع مطمئن شوید هدف فعال دیگری در چت ندارید. برای یک سؤال کوتاه، درخواست عادی کافی است.</p>
+<ol><li><b>نتیجه را مشخص کنید.</b> بگویید در پایان چه چیزی باید درست کار کند و خروجی را کجا می‌خواهید.</li>
+<li><b>محدوده را ببندید.</b> مسیر مجاز، ورودی معتبر، بخش‌های ممنوع و محدودیت تغییر داده را بنویسید.</li>
+<li><b>معیار پذیرش بدهید.</b> یک ورودی نمونه، خروجی مورد انتظار و آزمونی تعیین کنید که بتوان مستقل تکرار کرد.</li>
+<li><b>شرط توقف تعیین کنید.</b> در صورت نبود دسترسی، نیاز به تصمیم تجاری یا رسیدن به سقف تعیین‌شده، مانع را ثبت کنید. اگر رابط بودجه دارد، سقف را همان‌جا تنظیم کنید. متن درخواست به‌تنهایی سقف فنی ایجاد نمی‌کند.</li>
+<li><b>مدرک بخواهید.</b> نتیجهٔ آزمون، تغییرات، موارد بررسی‌نشده و شناسهٔ محلی را بخواهید. توقف یا پایان بودجه به معنی موفقیت نیست.</li></ol>
+<h2>نمونهٔ قابل کپی</h2><aside>در ماژول سبد خرید، اعمال دوبارهٔ تخفیف را رفع کن. برای دو قلم ۱۰۰ هزار تومانی با ۱۰٪ تخفیف، مبلغ نهایی باید ۱۸۰ هزار تومان باشد و با محاسبهٔ دوباره تغییر نکند. یک تست رگرسیون اضافه کن و تست‌های سبد خرید را اجرا کن. قرارداد API را تغییر نده و به دادهٔ واقعی دست نزن. اگر قاعدهٔ تخفیف نامشخص بود توقف کن و سؤال را ثبت کن. پس از موفقیت تست‌ها، فایل‌های تغییرکرده، نتیجهٔ تست‌ها و شناسه را گزارش کن.</aside>
+<h2>ادامه پس از وقفه</h2>در ادامهٔ خودکار، همان شناسه را نگه دارید. اگر به چت جدید رفتید، پروژه و شناسه را مشخص کنید و پیش از ادامه شواهد را بررسی کنید. رکورد SQLite به‌تنهایی Goal را فعال نمی‌کند. وضعیت هدف را در خود برنامه بررسی کنید.
+<p><a href="https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex">راهنمای رسمی Goal در Codex</a></p></section></div><div class="guide-panel" id="dashboard"><section><h2>بازکردن داشبورد</h2><p>فرمان <code>open dashboard</code> داشبورد محلی را در تب فرمان‌ها باز می‌کند. در صورت دسترسی، مرورگر داخلی Codex استفاده می‌شود. راه‌اندازی خودکار از اولین تسک قابل غیرفعال‌سازی است.</p>
+<pre>python3 ~/.agents/skills/lean-task/scripts/dashboard_control.py auto-off</pre>
+<p>نصب‌کننده یک Hook در تنظیمات شخصی Codex اضافه می‌کند. برای اجرای Hook، آن را در بخش Hooks بررسی و تأیید کنید. Codex پیش از اعتماد، Hook را اجرا نمی‌کند. تنظیمات قبلی Hook حفظ می‌شوند.</p>
+<p>برای فعال‌سازی دوباره، از <code>auto-on</code> استفاده کنید. فرمان <code>skip lean-task</code> راه‌اندازی خودکار را برای همان تسک رد می‌کند.</p></section><section><h2>گزارش محلی تسک‌ها</h2><p>پس از نصب، از ترمینال داشبورد را اجرا کنید. مرورگر گزارش را روی همین دستگاه باز می‌کند. در بالای صفحه از «تسک‌ها» به «مصرف Codex» بروید تا آمار نشست‌های محلی بارگذاری شود. فیلتر پروژه، جست‌وجو، سهم مدل‌ها و شواهد مراحل در دسترس هستند.</p>
+<pre>python3 ~/.agents/skills/lean-task/scripts/dashboard.py</pre>
+<p>در ویندوز از دستور زیر استفاده کنید.</p><pre>py -3 "%USERPROFILE%\.agents\skills\lean-task\scripts\dashboard.py"</pre>
+<p>با Ctrl+C سرور را ببندید. گزارش فقط داده‌های همین حساب را می‌خواند. سهم هر مدل درصد تسک‌هایی است که استفاده از آن مدل برایشان ثبت شده است. یک تسک می‌تواند چند مدل داشته باشد. مدل‌های بدون شواهد نامشخص هستند. گزارش بین دستگاه‌ها همگام نمی‌شود.</p></section><section><h2>تازه‌سازی و جزئیات مدل هر تسک</h2><p>داشبورد هر ۶۰ ثانیه داده‌ها را دوباره می‌خواند. کنار عنوان هر تسک روی آیکن نمودار بزنید تا پنجرهٔ سهم مدل‌ها باز شود. سهم از تعداد رویدادهای دارای مدل ثبت‌شده محاسبه می‌شود. در نبود داده، پیام مناسب نمایش داده خواهد شد. برای ادامهٔ تازه‌سازی، سرور داشبورد را باز نگه دارید.</p></section><section><h2>صفحه‌بندی فهرست</h2><p>با دکمه‌های قبلی و بعدی صفحه را تغییر دهید. تعداد نمایش هر صفحه ۱۰، ۲۰ یا ۵۰ است. جست‌وجو و انتخاب پروژه از صفحهٔ اول شروع می‌شوند. تازه‌سازی خودکار صفحهٔ فعلی را حفظ می‌کند.</p></section><section><h2>مصرف محلی Codex</h2><p>داشبورد آمار ورودی، کش، خروجی، مصرف روزانه و مدل را از فایل‌های نشست محلی Codex می‌خواند. محدودیت‌های مصرف آخرین وضعیت ثبت‌شده هستند و ممکن است قدیمی باشند. این آمار شامل دستگاه‌های دیگر نمی‌شود.</p><p>اگر Codex از مسیر دیگری استفاده می‌کند، هنگام اجرای داشبورد مسیر پروفایل را بدهید.</p><pre>python3 ~/.agents/skills/lean-task/scripts/dashboard.py --codex-home /path/to/codex</pre><p>گزارش فقط‌خواندنی است. آمار مدل‌های فاقد شناسه در دستهٔ نامشخص قرار می‌گیرد. اطلاعات سهمیهٔ زنده از سرویس دریافت نمی‌شود.</p></section><section><h2>نمودار مصرف بر اساس تاریخ</h2><p>از فیلتر بازه، همهٔ زمان‌ها، ۳۰ روز اخیر یا تاریخ مشخص را انتخاب کنید. با انتخاب ستون هر روز، نمودار پای سهم توکن مدل‌ها و کارت‌های همان روز نمایش داده می‌شوند. هنگام دریافت اولیه پیام بارگذاری نمایش داده می‌شود. نصب‌کننده‌ها و اجراکننده‌ها در پوشهٔ platforms و زیرپوشهٔ سیستم‌عامل قرار دارند.</p></section></div><div class="guide-panel" id="terminal"><section><h2>حالت سبک برای ترمینال</h2>برای کار محلی بدون افزونه‌ها، برنامه‌های متصل و Node REPL از ترمینال ریشهٔ پروژه اجرا کنید. در این سیستم فایل نصب شده است. روی دستگاه دیگر فایل codex-lean را از بسته در مسیر زیر کپی کنید.
+<pre>bash ~/.local/bin/codex-lean</pre>
+این حالت فقط همان اجرا را تغییر می‌دهد. کوتاه‌سازی توضیحات اسکیل‌ها آزمایشی است و ممکن است تشخیص خودکار را دشوار کند. برای کار با افزونه‌ها از اجرای معمولی استفاده کنید.
+<h2>نتیجهٔ تست Luna و Sol</h2>در نسخهٔ ۰٫۱۷۵٫۰ ورودی کل دو مدل از ۷۸٬۶۴۲ به ۵۶٬۷۸۵ و ورودی بدون کش از ۴۰٬۲۷۶ به ۲۹٬۳۴۷ رسید. این نتیجه مربوط به یک آزمایش مشخص است و نرخ صرفه‌جویی ثابت نیست.</section></div><div class="guide-panel" id="providers"><section><h2>ارائه‌دهنده‌های API</h2>
+<p>در داشبورد، تب «فرمان‌ها» جدول جست‌وجو و کپی فرمان‌ها را نشان می‌دهد.</p>
+<p>در تب ارائه‌دهنده‌ها، اتصال را تنظیم کنید، مسیر مطلق پروژه را وارد کنید و مدل پیش‌فرض را مشخص کنید. کلید را در متغیر محیطی یا مخزن امن سیستم با پشتیبانی keyring نگه دارید. در صورت نبود مخزن امن، ورودی کلید غیرفعال است.</p>
+<p>برای آزمایش، دکمهٔ فهرست مدل‌ها را بزنید. این کار درخواست شبکه به همان ارائه‌دهنده می‌فرستد. قبل از ارسال کد، پیش‌نمایش متن پاک‌سازی‌شده و مقصد را بررسی و تأیید کنید. تشخیص اسرار کامل نیست. دسترسی فایل‌های حساس را با مجوز سیستم محدود کنید.</p>
+<p>در چت <code>show last tasks</code> را بنویسید. صفحهٔ محلی انتخاب پروژه باز می‌شود و تا زمان انتخاب باز می‌ماند. پروژه را انتخاب کنید، جزئیات تسک را ببینید و «انتخاب برای ادامه» را بزنید. پیش‌فرض ۸ تسک اخیر هر پروژه است. با <code>show last tasks 12</code> تعداد را تغییر دهید.</p>
+<p>انتخاب به نشست منتظر Codex برمی‌گردد. اگر انتظار پایان یافته باشد، فرمان ادامه را از صفحه کپی کنید. برای پروژه‌های قدیمی که مسیرشان ثبت نشده است، ممکن است لازم باشد ابتدا پروژه را در Codex باز کنید.</p>
+<p>برای ادامهٔ مستقیم، <code>resume task T-project-00001</code> را با شناسهٔ واقعی بنویسید. تسک‌های تکمیل‌شده هم در فهرست اخیر دیده می‌شوند. برای ادامهٔ آن‌ها در صورت نیاز هدف جدید مشخص می‌شود.</p>
+<h3>به‌روزرسانی از مخزن Git</h3>
+<p>یک بار مخزن مورداعتماد را با فرمان <code>lean task update source URL main</code> تنظیم کنید. به‌جای URL نشانی HTTPS یا SSH مخزن و به‌جای main شاخهٔ انتشار را بنویسید. کلید و رمز را در نشانی قرار ندهید.</p>
+<p>با <code>lean task update check</code> نسخه را بررسی کنید. فرمان <code>lean task update</code> نسخهٔ جدید را پس از بررسی فایل‌ها نصب می‌کند. با <code>lean task update rollback</code> می‌توانید آخرین نصب را برگردانید. پس از نصب، Codex و داشبورد را دوباره باز کنید.</p>
+<pre>list providers
+list models deepseek
+set deepseek model MODEL_ID
+open dashboard</pre>
+<p>سیاست مرکزی سازمان برای نسخهٔ بعدی در نظر گرفته شده است. در خطا، تصمیم ادامه با شماست.</p></section></div>
+</main>
+<script>
+(function(){
+const tabs=[...document.querySelectorAll('.tabs a')];
+const panels=[...document.querySelectorAll('.guide-panel')];
+if(!tabs.length)return;
+document.querySelector('.tabs').setAttribute('role','tablist');
+tabs.forEach((tab,i)=>{
+ tab.setAttribute('role','tab');
+ const panel=panels.find(p=>'#'+p.id===tab.getAttribute('href'));
+ tab.setAttribute('aria-controls',panel.id);
+ panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',tab.id);
+ tab.addEventListener('click',e=>{e.preventDefault();history.pushState(null,'',tab.getAttribute('href'));activate(i)});
+ tab.addEventListener('keydown',e=>{
+  let j;if(e.key==='ArrowLeft')j=(i+1)%tabs.length;
+  if(e.key==='ArrowRight')j=(i+tabs.length-1)%tabs.length;
+  if(e.key==='Home')j=0;if(e.key==='End')j=tabs.length-1;
+  if(j!==undefined){e.preventDefault();history.pushState(null,'',tabs[j].getAttribute('href'));activate(j);tabs[j].focus()}
+ });
+});
+function activate(i){
+ tabs.forEach((t,j)=>{t.setAttribute('aria-selected',String(i===j));t.tabIndex=i===j?0:-1;panels[j].hidden=i!==j});
+ tabs[i].scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function fromHash(){let i=tabs.findIndex(t=>t.getAttribute('href')===location.hash);activate(i<0?0:i)}
+window.addEventListener('hashchange',fromHash);window.addEventListener('popstate',fromHash);fromHash();
+})();
+</script>
+</body></html>
