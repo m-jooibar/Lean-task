@@ -2,6 +2,7 @@
 """Read-only local Lean Task dashboard."""
 import argparse, json, sqlite3, webbrowser, threading, os, secrets
 import providers
+from lean_task_version import VERSION
 from provider_ui import COMMAND_PANEL, PROVIDER_PANEL, EXTRA_CSS, EXTRA_JS
 from codex_usage import UsageReader
 from pathlib import Path
@@ -36,6 +37,7 @@ header,.brand,.filters,.pagination,.switcher,.loading{display:flex;align-items:c
 header{justify-content:space-between;margin-bottom:24px}
 .brand{font:bold 14px/1.5 Arial;letter-spacing:1.6px;color:var(--accent);justify-content:flex-end;margin-bottom:12px}
 .brand svg{height:28px;width:28px}
+.brand-version{font:600 12px/1.5 Arial;letter-spacing:.4px;border:1px solid #387a70;border-radius:20px;padding:2px 8px;color:var(--accent)}
 small,.muted,.refresh-status,label,.card span{color:var(--muted);font-size:14px}
 section,dialog,.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 6px 24px #0002}
 section{margin-bottom:18px}
@@ -87,7 +89,7 @@ dialog .pie{margin:16px auto}
 @media(max-width:850px){.usage-grid,.model-grid{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.refresh-status{width:100%;margin:0}}
 @media(max-width:600px){main{padding:20px 12px}.cards{gap:9px}.card,section{padding:14px}.switcher,.filters label{flex:1 0 100%}.switcher button{flex:1;padding:8px 5px}.pagination label{width:100%}.pie-layout{gap:15px}.card span{font-size:13px}#usage-cards .num{font-size:clamp(14px,4vw,18px)}}
 </style><main><header><div>
-<div class="brand" dir="ltr">LEAN TASK <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#70e1c4"/><path d="M8 16l5 5L24 10" fill="none" stroke="#113736" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div class="brand" dir="ltr">LEAN TASK <span class="brand-version">v__LEAN_VERSION__</span> <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#70e1c4"/><path d="M8 16l5 5L24 10" fill="none" stroke="#113736" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 <h1>گزارش فعالیت تسک‌ها</h1><p class="muted">داده‌های محلی این حساب کاربری</p></div>
 <nav class="switcher" aria-label="نوع گزارش"><button id="task-tab" aria-controls="task-panel" aria-pressed="true">تسک‌ها</button><button id="usage-tab" aria-controls="usage-panel" aria-pressed="false">مصرف Codex</button></nav>
 </header><div id="task-panel"><section class="filters"><label>پروژه <select id="project"></select></label><label>جست‌وجو <input id="search" placeholder="شناسه یا عنوان"></label><button id="refresh">به‌روزرسانی</button><span id="refresh-status" class="refresh-status">تازه‌سازی هر ۶۰ ثانیه</span></section>
@@ -251,6 +253,7 @@ for(const view of views)el(view+'-tab').onclick=()=>{
 window.addEventListener('hashchange',()=>activateView(location.hash.slice(1)));
 """ + HTML[end:]
 HTML=HTML.replace('</script></html>',EXTRA_JS+"\nactivateView(location.hash.slice(1));\n</script></html>")
+HTML=HTML.replace('__LEAN_VERSION__',VERSION)
 
 def page_data(folder,params):
     groups=collect(folder)

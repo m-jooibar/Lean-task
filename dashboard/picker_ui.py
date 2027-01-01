@@ -1,4 +1,6 @@
 """Self-contained local task picker UI."""
+from lean_task_version import VERSION
+
 PICKER_HTML='''<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>انتخاب پروژه و تسک | Lean Task</title>
 <style>
@@ -19,7 +21,7 @@ code{direction:ltr;unicode-bidi:isolate;color:#a4d8ff;overflow-wrap:anywhere}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101b2d;padding:10px;border-radius:8px;font:inherit}
 @media(max-width:680px){.layout{grid-template-columns:1fr}main{padding:16px 10px}}
-</style></head><body><main><header><div class="brand" dir="ltr">LEAN TASK</div>
+</style></head><body><main><header><div class="brand" dir="ltr">LEAN TASK · v__LEAN_VERSION__</div>
 <h1>انتخاب پروژه و تسک</h1><p class="muted">پروژه را انتخاب کنید، سپس جزئیات تسک را ببینید و برای ادامه تأیید کنید. این صفحه خودکار بسته نمی‌شود.</p></header>
 <div class="layout"><section><h2>پروژه‌ها</h2><label for="project-search">جست‌وجوی پروژه</label><input id="project-search" type="search" placeholder="نام پروژه">
 <div class="list" id="projects"></div></section>
@@ -67,4 +69,4 @@ try{let r=await api('/api/tasks?project='+p+'&offset='+n);if(p===current){rows.p
 el('project-search').oninput=projectList;el('task-search').oninput=taskList;
 (async()=>{try{let r=await api('/api/projects');allProjects=r.projects;projectList();let initial=allProjects.find(p=>p.key===r.current)||allProjects[0];if(initial)await loadProject(initial);else status('پروژه‌ای ثبت نشده است.');
 let s=await api('/api/selection');if(s.status==='selected')showSelected(s)}catch(e){status(e.message)}})();
-</script></body></html>'''
+</script></body></html>'''.replace('__LEAN_VERSION__',VERSION)
