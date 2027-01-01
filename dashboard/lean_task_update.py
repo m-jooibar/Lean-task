@@ -12,6 +12,7 @@ def installed_version():
 
 BASE=Path.home()/'.lean-task'
 SKILL=Path.home()/'.agents/skills/lean-task'
+DEFAULT_SOURCE=dict(url='https://github.com/m-jooibar/Lean-task.git',branch='main')
 SOURCE=BASE/'update-source.json'
 STATE=BASE/'update-state.json'
 BACKUPS=BASE/'update-backups'
@@ -55,6 +56,10 @@ def read_json(path,default=None):
     if not path.exists():return default
     try:return json.loads(path.read_text(encoding='utf8'))
     except (OSError,ValueError):raise UpdateError('Cannot read updater settings.')
+
+def effective_source():
+    # An explicit custom source remains in effect until the user resets it.
+    return read_json(SOURCE) or dict(DEFAULT_SOURCE)
 
 def source_url(value):
     if not isinstance(value,str) or not value or '\n' in value or '\r' in value:raise UpdateError('Invalid Git source.')
@@ -205,14 +210,17 @@ def main():
     a=p.parse_args()
     try:
         if a.op=='source':
-            cfg=dict(url=source_url(a.url),branch=branch_name(a.branch))
-            write_json(SOURCE,cfg);out=dict(status='configured',branch=cfg['branch'])
+            if a.url=='default' and a.branch=='main':
+                SOURCE.unlink(missing_ok=True)
+                out=dict(status='default_restored',branch=DEFAULT_SOURCE['branch'])
+            else:
+                cfg=dict(url=source_url(a.url),branch=branch_name(a.branch))
+                write_json(SOURCE,cfg);out=dict(status='configured',branch=cfg['branch'])
         elif a.op=='status':
-            out=dict(installed=installed_version(),configured=SOURCE.exists(),state=read_json(STATE,{}))
+            out=dict(installed=installed_version(),configured=True,source_mode='custom' if SOURCE.exists() else 'default',state=read_json(STATE,{}))
         elif a.op=='rollback':out=dict(status='rolled_back',backup=rollback(),restart_required=True)
         else:
-            cfg=read_json(SOURCE)
-            if not cfg:raise UpdateError('Configure a trusted source first.')
+            cfg=effective_source()
             if a.op=='install':
                 with update_lock():recover(read_json(STATE,{}) or {})
             commit,(version,files)=fetch(cfg)

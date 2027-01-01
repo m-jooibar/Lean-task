@@ -23,6 +23,11 @@ hints and do not enforce token quotas. Secret redaction is best effort.
 Python 3.9+ is required. Git is required for updates. Run the installer for
 your operating system from the repository root.
 
+```sh
+git clone https://github.com/m-jooibar/Lean-task.git
+cd Lean-task
+```
+
 **Linux**
 ```sh
 bash platforms/linux/install-linux.sh
@@ -63,19 +68,18 @@ whose paths cannot be resolved may need to be opened in Codex before resuming.
 
 ## Configure Git updates
 
-Run once in Codex, using a repository and branch you trust:
+The official repository and `main` branch are built in. No source configuration
+is needed. In Codex, run `lean task update` to install a newer release or
+`lean task update check` to check without installing.
 
-```text
-lean task update source git@github.com:m-jooibar/Lean-task.git main
-lean task update check
-```
+The updater reads `update-bundle/lean-task-update.zip`, validates file hashes
+and backs up managed files. Restart Codex and the dashboard after updating.
+The public HTTPS repository works without a Git source setting. If repository
+visibility changes, configure Git authentication on your system. Hashes detect corruption; protect the release branch
+from unauthorized writes.
 
-Then use `lean task update`. The updater reads
-`update-bundle/lean-task-update.zip` from the configured branch. It validates
-file hashes, backs up managed files and installs only newer versions. Restart
-Codex and the dashboard after updating. Git credentials stay in your system's
-Git/SSH authentication setup. Hashes detect corruption; trust the repository
-and protect its release branch from unauthorized writes.
+For a trusted alternative, use `lean task update source URL BRANCH`. Use
+`lean task update source default` to restore the official source.
 
 ## Development and releases
 
@@ -95,8 +99,8 @@ For a release, bump `dashboard/lean_task_version.py` and the guide version,
 then build the update bundle and optionally the standalone installers:
 
 ```sh
-python3 scripts/build-update.py 3.20
-python3 scripts/build-release.py 3.20
+python3 scripts/build-update.py 3.21
+python3 scripts/build-release.py 3.21
 ```
 
 Commit the updated `update-bundle/lean-task-update.zip` to the release branch.

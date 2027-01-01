@@ -12,13 +12,13 @@
 
 ```sh
 python3 -m unittest discover -s tests
-python3 scripts/build-update.py 3.20
+python3 scripts/build-update.py 3.21
 ```
 
 4. بستهٔ ساخته‌شده را در شاخهٔ انتشار ثبت و push کنید. اگر نصب‌کنندهٔ کامل هم لازم است:
 
 ```sh
-python3 scripts/build-release.py 3.20
+python3 scripts/build-release.py 3.21
 ```
 
 شماره‌ها نمونه‌اند. نسخه باید از نسخهٔ نصب‌شدهٔ کاربران بالاتر باشد.
@@ -27,18 +27,17 @@ python3 scripts/build-release.py 3.20
 
 ## برای کاربران
 
-نسخهٔ 3.19 را یک بار با نصب‌کننده نصب کنید تا فرمان به‌روزرسان در دسترس باشد.
-در چت Codex نشانی واقعی مخزن مورداعتماد و شاخه را تنظیم کنید:
+نسخهٔ 3.20 یا جدیدتر مخزن رسمی را به‌صورت پیش‌فرض می‌شناسد.
+برای نصب اولیه، نصب‌کنندهٔ پروژه را اجرا کنید. سپس در چت Codex بنویسید
 
 ```text
-lean task update source https://git.example.org/team/lean-task.git main
 lean task update check
 lean task update
 ```
 
-نشانی بالا نمونه است. HTTPS و SSH و مسیر مطلق مخزن محلی پشتیبانی می‌شوند.
-احراز هویت مخزن خصوصی را با Git credential helper یا SSH سیستم تنظیم کنید.
-رمز و توکن را در URL نگذارید.
+برای مخزن جایگزین می‌توانید `lean task update source URL BRANCH` را اجرا کنید.
+فرمان `lean task update source default` منبع رسمی را برمی‌گرداند.
+مخزن رسمی با HTTPS عمومی خوانده می‌شود. برای مخزن خصوصی، احراز هویت Git را تنظیم کنید. رمز و توکن را در URL نگذارید.
 
 `lean task update` فقط نسخهٔ جدیدتر را نصب می‌کند. برای بازگردانی آخرین نصب
 `lean task update rollback` را بنویسید. تنظیمات ارائه‌دهنده‌ها، چک‌پوینت‌ها

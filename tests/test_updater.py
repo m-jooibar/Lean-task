@@ -18,12 +18,16 @@ class UpdaterTests(unittest.TestCase):
             return {n:z.read(n) for n in z.namelist() if n!='manifest.json'}
     def test_bundle_and_rejection(self):
         files=self.files()
-        self.assertEqual(updater.unpack(bundle('3.19',files))[0],'3.19')
+        self.assertEqual(updater.unpack(bundle('3.20',files))[0],'3.20')
         bad=dict(files);bad['../escape.py']=b'print(1)'
-        with self.assertRaises(updater.UpdateError):updater.unpack(bundle('3.19',bad))
+        with self.assertRaises(updater.UpdateError):updater.unpack(bundle('3.20',bad))
         with self.assertRaises(updater.UpdateError):updater.unpack(bundle('9.99',files))
         with self.assertRaises(updater.UpdateError):updater.source_url('https://user:password@example.org/repo.git')
         with self.assertRaises(updater.UpdateError):updater.branch_name('../main')
+    def test_default_source(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as d, patch.object(updater,'SOURCE',Path(d)/'source.json'):
+            self.assertEqual(updater.effective_source(),dict(url='https://github.com/m-jooibar/Lean-task.git',branch='main'))
     @unittest.skipUnless(shutil.which('git'),'Git required')
     def test_git_install_and_rollback(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -34,8 +38,8 @@ class UpdaterTests(unittest.TestCase):
             (home/'.lean-task').mkdir()
             (home/'.lean-task/guide-fa.html').write_text('original guide')
             repo=base/'repo';repo.mkdir();(repo/'update-bundle').mkdir()
-            files=self.files();files['skill/scripts/lean_task_version.py']=b'VERSION = "3.20"\n'
-            (repo/'update-bundle/lean-task-update.zip').write_bytes(bundle('3.20',files))
+            files=self.files();files['skill/scripts/lean_task_version.py']=b'VERSION = "3.21"\n'
+            (repo/'update-bundle/lean-task-update.zip').write_bytes(bundle('3.21',files))
             def git(*args):
                 subprocess.run(['git',*args],cwd=repo,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
             git('init','-b','main');git('add','.');git('-c','user.name=Test','-c','user.email=test@example.invalid','commit','-m','release')
@@ -45,9 +49,9 @@ class UpdaterTests(unittest.TestCase):
                 self.assertEqual(r.returncode,0,r.stderr);return json.loads(r.stdout)
             cli('source',str(repo),'main')
             self.assertTrue(cli('check')['newer'])
-            self.assertEqual(cli('install')['version'],'3.20')
-            self.assertEqual(cli('status')['installed'],'3.20')
+            self.assertEqual(cli('install')['version'],'3.21')
+            self.assertEqual(cli('status')['installed'],'3.21')
             self.assertFalse(cli('install')['newer'])
             self.assertEqual(cli('rollback')['status'],'rolled_back')
-            self.assertEqual(cli('status')['installed'],'3.19')
+            self.assertEqual(cli('status')['installed'],'3.20')
             self.assertEqual((home/'.lean-task/guide-fa.html').read_text(),'original guide')

@@ -23,8 +23,9 @@ COMMAND_GROUPS=[
  ('نگهداری و به‌روزرسانی',[
   ('lean task update','دریافت و نصب نسخهٔ جدید از مخزن تنظیم‌شده'),
   ('lean task update check','بررسی نسخهٔ مخزن بدون نصب'),
-  ('lean task update source URL','تنظیم مخزن مورداعتماد برای به‌روزرسانی'),
+  ('lean task update source URL','تنظیم اختیاری مخزن جایگزین'),
   ('lean task update rollback','بازگردانی آخرین نسخهٔ پشتیبان'),
+  ('lean task update source default','بازگشت به مخزن رسمی'),
  ]),
  ('داشبورد',[
   ('open dashboard','بازکردن داشبورد محلی'),
