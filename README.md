@@ -104,8 +104,8 @@ For a release, bump `dashboard/lean_task_version.py` and the guide version,
 then build the update bundle and optionally the standalone installers:
 
 ```sh
-python3 scripts/build-update.py 3.23
-python3 scripts/build-release.py 3.23
+python3 scripts/build-update.py 3.24
+python3 scripts/build-release.py 3.24
 ```
 
 Commit the updated `update-bundle/lean-task-update.zip` to the release branch.

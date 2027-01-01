@@ -12,13 +12,13 @@
 
 ```sh
 python3 -m unittest discover -s tests
-python3 scripts/build-update.py 3.23
+python3 scripts/build-update.py 3.24
 ```
 
 4. هر دو فایل بسته و نسخه را در شاخهٔ انتشار ثبت و push کنید. اگر نصب‌کنندهٔ کامل هم لازم است:
 
 ```sh
-python3 scripts/build-release.py 3.23
+python3 scripts/build-release.py 3.24
 ```
 
 شماره‌ها نمونه‌اند. نسخه باید از نسخهٔ نصب‌شدهٔ کاربران بالاتر باشد.
